@@ -8,750 +8,858 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
- 
-    :root {
-      --bg:      #F0F3F8;
-      --mint:    #CAE5CD;
-      --coral:   #EC7F63;
-      --text:    #2c2c2a;
-      --muted:   #6b7280;
-      --white:   #ffffff;
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#F0F3F8;--mint:#CAE5CD;--coral:#EC7F63;
+      --text:#2c2c2a;--muted:#6b7280;--white:#ffffff;
     }
- 
-    html { scroll-behavior: smooth; }
- 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-weight: 300;
-      line-height: 1.7;
-      overflow-x: hidden;
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 5vw;background:rgba(240,243,248,0.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(202,229,205,0.4);transition:background .3s}
+    .nav-logo{font-size:1.1rem;font-weight:500;color:var(--coral);text-decoration:none;letter-spacing:-.01em}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{text-decoration:none;color:var(--muted);font-size:.82rem;font-weight:400;letter-spacing:.04em;text-transform:lowercase;transition:color .2s}
+    .nav-links a:hover{color:var(--coral)}
+
+    /* HERO */
+    #hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 5vw 4rem}
+    .hero-inner{display:flex;flex-direction:column;align-items:center}
+    .hero-blob-wrap{position:relative;width:min(460px,82vw);aspect-ratio:1;margin-bottom:1.8rem}
+    .hero-blob-wrap canvas{width:100%;height:100%;display:block}
+    .hero-blob-shadow{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);width:50%;height:14px;background:radial-gradient(ellipse,rgba(90,130,95,.18) 0%,transparent 70%);border-radius:50%}
+    .hero-tagline{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.1rem,3vw,1.6rem);color:var(--muted);letter-spacing:.06em;margin-bottom:2.4rem}
+    .hero-scroll{display:inline-flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--muted);font-size:.76rem;letter-spacing:.08em;text-transform:lowercase;margin-top:.6rem}
+    .scroll-line{width:1px;height:38px;background:var(--coral);opacity:.4;animation:scrollPulse 2s ease-in-out infinite}
+    @keyframes scrollPulse{0%,100%{opacity:.2;transform:scaleY(1)}50%{opacity:.6;transform:scaleY(1.15)}}
+
+    /* SECTIONS */
+    section{padding:6rem 5vw}
+    .section-label{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--coral);margin-bottom:.8rem;font-weight:400}
+    .section-title{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:300;line-height:1.2;letter-spacing:-.02em;color:var(--text);max-width:540px}
+    .section-title em{font-style:italic;color:var(--coral)}
+
+    /* SERVICES — expandable cards */
+    #services{background:var(--white)}
+    .services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.4rem;margin-top:3.5rem}
+    .service-card{background:var(--bg);border-radius:1.4rem;padding:2rem;cursor:pointer;position:relative;overflow:hidden;transition:box-shadow .3s,transform .3s}
+    .service-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--coral);opacity:0;transition:opacity .3s}
+    .service-card:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.07)}
+    .service-card:hover::before{opacity:1}
+    .service-num{font-size:2.2rem;font-weight:300;color:var(--mint);line-height:1;margin-bottom:.9rem}
+    .service-name{font-size:1rem;font-weight:500;color:var(--text);margin-bottom:.5rem}
+    .service-desc{font-size:.86rem;color:var(--muted);line-height:1.65}
+    .service-expand{max-height:0;overflow:hidden;transition:max-height .55s cubic-bezier(.4,0,.2,1),opacity .4s ease;opacity:0}
+    .service-expand.open{max-height:300px;opacity:1}
+    .service-expand-inner{padding-top:.9rem;border-top:1px solid rgba(202,229,205,.6);margin-top:.9rem}
+    .service-expand-inner p{font-size:.84rem;color:var(--muted);line-height:1.7;margin-bottom:.6rem}
+    .service-expand-inner ul{margin-left:1rem;font-size:.82rem;color:var(--muted);line-height:1.8}
+    .service-tag{display:inline-block;background:var(--mint);color:var(--text);font-size:.7rem;border-radius:20px;padding:2px 10px;margin:.4rem .3rem 0 0;font-weight:400}
+    .service-arrow{position:absolute;top:1.2rem;right:1.4rem;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(202,229,205,.8);display:flex;align-items:center;justify-content:center;transition:transform .4s,background .3s,border-color .3s;font-size:.75rem;color:var(--muted)}
+    .service-card.open .service-arrow{transform:rotate(45deg);background:var(--coral);border-color:var(--coral);color:#fff}
+
+    /* EXPLODE */
+    #explode-section{background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:6rem 5vw 7rem}
+    #explode-section .section-title{text-align:center;max-width:600px}
+    .explode-hint{font-size:.8rem;color:var(--muted);letter-spacing:.05em;margin-top:.5rem;margin-bottom:3.5rem;text-align:center}
+    .explode-stage{width:100%;max-width:740px;aspect-ratio:16/10;position:relative;display:flex;align-items:center;justify-content:center;cursor:none}
+    .explode-scene{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .explode-cursor{pointer-events:none;position:fixed;width:36px;height:36px;border:2px solid var(--coral);border-radius:50%;transform:translate(-50%,-50%);z-index:9999;transition:width .2s,height .2s,opacity .2s;opacity:0}
+    .explode-cursor.active{opacity:1}
+    .explode-cursor.exploded{width:54px;height:54px}
+    .piece{position:absolute;transition:transform .85s cubic-bezier(.34,1.26,.64,1),opacity .55s ease,filter .55s ease;will-change:transform}
+    .piece.exploded{filter:drop-shadow(0 8px 22px rgba(0,0,0,.09))}
+    .frag-label{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);margin-bottom:5px;white-space:nowrap;opacity:0;transition:opacity .4s ease .3s}
+    .piece.exploded .frag-label{opacity:1}
+    .mock-screen{width:clamp(220px,42vw,400px);background:var(--white);border-radius:10px;overflow:hidden;border:1.5px solid rgba(202,229,205,.7)}
+    .mock-bar{background:#f5f5f5;padding:7px 10px;display:flex;align-items:center;gap:5px;border-bottom:1px solid rgba(0,0,0,.06)}
+    .mock-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+    .mock-url{flex:1;background:#ebebeb;border-radius:4px;height:12px;margin-left:8px;font-size:8px;color:#999;display:flex;align-items:center;padding:0 6px}
+    .mock-body{padding:10px}
+    .mock-nav-strip{height:18px;background:var(--mint);border-radius:4px;margin-bottom:10px;opacity:.7}
+    .mock-hero-area{background:var(--bg);border-radius:6px;padding:14px 12px;margin-bottom:10px}
+    .mock-h1{height:11px;background:var(--coral);border-radius:3px;margin-bottom:6px;width:70%;opacity:.5}
+    .mock-h2{height:7px;background:var(--muted);border-radius:3px;width:50%;opacity:.3}
+    .mock-cards-row{display:flex;gap:6px;margin-bottom:10px}
+    .mock-card{flex:1;height:36px;background:var(--mint);border-radius:5px;opacity:.5}
+    .mock-footer-strip{height:14px;background:var(--text);border-radius:4px;opacity:.12}
+    .frag-nav{background:var(--mint);border-radius:8px;padding:9px 14px;display:flex;align-items:center;gap:10px;min-width:160px}
+    .frag-logo-dot{width:22px;height:22px;border-radius:50%;background:var(--coral);opacity:.7;flex-shrink:0}
+    .frag-links{display:flex;gap:8px;flex:1}
+    .frag-links span{height:6px;flex:1;background:var(--text);border-radius:3px;opacity:.2}
+    .frag-hero{background:var(--bg);border:1.5px solid rgba(202,229,205,.8);border-radius:10px;padding:14px 16px;min-width:150px}
+    .frag-h1{height:9px;background:var(--coral);border-radius:3px;margin-bottom:7px;width:85%;opacity:.55}
+    .frag-h2{height:6px;background:var(--muted);border-radius:3px;width:65%;margin-bottom:10px;opacity:.3}
+    .frag-btn{height:18px;width:55px;background:var(--coral);border-radius:5px;opacity:.6}
+    .frag-card{background:var(--white);border:1.5px solid rgba(202,229,205,.7);border-radius:10px;padding:12px 14px;min-width:110px;display:flex;gap:10px;align-items:center}
+    .frag-card-icon{width:28px;height:28px;border-radius:7px;background:var(--mint);flex-shrink:0}
+    .frag-card-lines{flex:1}
+    .frag-card-lines span{display:block;height:5px;background:var(--muted);border-radius:3px;opacity:.2;margin-bottom:5px}
+    .frag-card-lines span:last-child{width:65%}
+    .frag-footer{background:var(--text);border-radius:8px;padding:9px 14px;display:flex;gap:10px;align-items:center;opacity:.75;min-width:170px}
+    .frag-footer span{height:5px;flex:1;background:rgba(255,255,255,.25);border-radius:3px}
+
+    /* BRAND PHONE */
+    #brand-section{background:var(--white);display:flex;flex-direction:column;align-items:center;padding:6rem 5vw 7rem;overflow:hidden}
+    #brand-section .section-title{text-align:center;max-width:640px}
+    .brand-hint{font-size:.8rem;color:var(--muted);letter-spacing:.05em;margin-top:.5rem;margin-bottom:3rem;text-align:center}
+    .brand-canvas-wrap{position:relative;width:100%;max-width:700px;height:520px;cursor:pointer}
+    #brandCanvas{display:block;width:100%;height:100%}
+    .brand-tap-label{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);font-size:.72rem;letter-spacing:.1em;text-transform:lowercase;color:var(--muted);pointer-events:none;transition:opacity .4s}
+
+    /* ABOUT */
+    #about{background:var(--bg)}
+    .about-layout{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;margin-top:3.5rem}
+    .about-text{font-size:.93rem;color:var(--muted);line-height:1.8;margin-bottom:1.5rem}
+    .founders{display:flex;flex-direction:column;gap:1.2rem}
+    .founder-card{background:var(--mint);border-radius:1.2rem;padding:1.6rem 1.8rem;display:flex;align-items:center;gap:1.2rem}
+    .founder-avatar{width:52px;height:52px;border-radius:50%;background:var(--coral);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;font-weight:500}
+    .founder-name{font-size:.95rem;font-weight:500;color:var(--text)}
+    .founder-role{font-size:.78rem;color:var(--muted)}
+
+    /* CONTACT */
+    #contact{background:var(--mint)}
+    .contact-layout{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;margin-top:3.5rem}
+    .contact-items{display:flex;flex-direction:column;gap:1.6rem;margin-top:1rem}
+    .contact-item{display:flex;flex-direction:column;gap:.2rem}
+    .contact-label{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+    .contact-value{font-size:.93rem;color:var(--text)}
+    .contact-value a{color:var(--text);text-decoration:none;border-bottom:1px solid rgba(44,44,42,.18);transition:color .2s,border-color .2s}
+    .contact-value a:hover{color:var(--coral);border-color:var(--coral)}
+    .contact-form{display:flex;flex-direction:column;gap:.9rem}
+    .contact-form input,.contact-form textarea{width:100%;background:rgba(255,255,255,.6);border:1px solid rgba(202,229,205,.8);border-radius:.8rem;padding:.82rem 1.05rem;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:300;color:var(--text);outline:none;transition:border-color .2s,background .2s;resize:none}
+    .contact-form input::placeholder,.contact-form textarea::placeholder{color:var(--muted)}
+    .contact-form input:focus,.contact-form textarea:focus{border-color:var(--coral);background:rgba(255,255,255,.9)}
+    .btn-send{align-self:flex-start;background:var(--coral);color:#fff;border:none;border-radius:.8rem;padding:.82rem 1.8rem;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:400;cursor:pointer;transition:opacity .2s,transform .15s;letter-spacing:.02em}
+    .btn-send:hover{opacity:.88;transform:translateY(-2px)}
+    .btn-send:active{transform:translateY(0)}
+    .form-status{font-size:.8rem;color:var(--text);margin-top:.3rem;min-height:1.2rem;opacity:0;transition:opacity .3s}
+    .form-status.show{opacity:1}
+
+    /* FOOTER */
+    footer{background:var(--text);color:rgba(255,255,255,.4);text-align:center;padding:2rem 5vw;font-size:.78rem;letter-spacing:.04em}
+    footer span{color:var(--coral)}
+
+    /* SCROLL REVEAL */
+    .reveal{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .reveal-delay-1{transition-delay:.1s}
+    .reveal-delay-2{transition-delay:.2s}
+    .reveal-delay-3{transition-delay:.32s}
+    .reveal-delay-4{transition-delay:.44s}
+
+    /* RESPONSIVE — phone portrait */
+    @media(max-width:768px){
+      nav{padding:.85rem 4vw}
+      .nav-links{gap:1.3rem}
+      .nav-links a{font-size:.78rem}
+      section{padding:4rem 5vw}
+      .about-layout,.contact-layout{grid-template-columns:1fr;gap:2.2rem}
+      .explode-stage{aspect-ratio:1/1.05}
+      .brand-canvas-wrap{height:380px}
     }
- 
-    /* ── NAV ── */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1.1rem 5vw;
-      background: rgba(240, 243, 248, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(202, 229, 205, 0.4);
-      transition: background 0.3s;
+    @media(max-width:480px){
+      .nav-links{gap:.9rem}
+      .services-grid{grid-template-columns:1fr}
     }
- 
-    .nav-logo {
-      font-size: 1.15rem;
-      font-weight: 500;
-      letter-spacing: -0.01em;
-      color: var(--coral);
-      text-decoration: none;
+
+    /* LANDSCAPE PHONE */
+    @media(max-height:500px) and (orientation:landscape){
+      #hero{padding:5rem 6vw 2.5rem;min-height:100svh}
+      .hero-blob-wrap{width:min(240px,36vw);margin-bottom:1rem}
+      .hero-inner{flex-direction:row;gap:4vw;text-align:left}
+      .hero-tagline{margin-bottom:.8rem}
+      .hero-scroll{display:none}
+      .about-layout,.contact-layout{grid-template-columns:1fr 1fr;gap:2.5rem}
+      section{padding:3.5rem 5vw}
     }
- 
-    .nav-links {
-      display: flex;
-      gap: 2.2rem;
-      list-style: none;
-    }
- 
-    .nav-links a {
-      text-decoration: none;
-      color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 400;
-      letter-spacing: 0.04em;
-      text-transform: lowercase;
-      transition: color 0.2s;
-    }
- 
-    .nav-links a:hover { color: var(--coral); }
- 
-    /* ── HERO ── */
-    #hero {
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 6rem 5vw 4rem;
-    }
- 
-    .hero-inner {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
- 
-    .hero-blob-wrap {
-      position: relative;
-      width: min(460px, 86vw);
-      aspect-ratio: 1;
-      margin-bottom: 1.8rem;
-    }
- 
-    .hero-blob-wrap canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
- 
-    .hero-blob-shadow {
-      position: absolute;
-      bottom: -16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 50%;
-      height: 14px;
-      background: radial-gradient(ellipse, rgba(90,130,95,0.18) 0%, transparent 70%);
-      border-radius: 50%;
-    }
- 
-    .hero-logo-text {
-      font-size: clamp(1.5rem, 6.5vw, 3rem);
-      font-weight: 500;
-      color: var(--coral);
-      letter-spacing: -0.02em;
-      text-align: center;
-      line-height: 1.15;
-    }
- 
-    .hero-tagline {
-      font-family: 'Playfair Display', serif;
-      font-style: italic;
-      font-size: clamp(1.1rem, 3vw, 1.6rem);
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      margin-bottom: 2.6rem;
-    }
- 
-    .hero-scroll {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--muted);
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      text-transform: lowercase;
-      margin-top: 1rem;
-    }
- 
-    .scroll-line {
-      width: 1px;
-      height: 40px;
-      background: var(--coral);
-      opacity: 0.4;
-      animation: scrollPulse 2s ease-in-out infinite;
-    }
- 
-    @keyframes scrollPulse {
-      0%, 100% { opacity: 0.2; transform: scaleY(1); }
-      50%       { opacity: 0.6; transform: scaleY(1.15); }
-    }
- 
-    /* ── SECTION BASE ── */
-    section {
-      padding: 6rem 5vw;
-    }
- 
-    .section-label {
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--coral);
-      margin-bottom: 0.8rem;
-      font-weight: 400;
-    }
- 
-    .section-title {
-      font-size: clamp(1.7rem, 4vw, 2.6rem);
-      font-weight: 300;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      max-width: 540px;
-    }
- 
-    .section-title em {
-      font-style: italic;
-      color: var(--coral);
-    }
- 
-    /* ── SERVICES ── */
-    #services {
-      background: var(--white);
-    }
- 
-    .services-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.5rem;
-      margin-top: 3.5rem;
-    }
- 
-    .service-card {
-      background: var(--bg);
-      border-radius: 1.4rem;
-      padding: 2.2rem;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      cursor: default;
-    }
- 
-    .service-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 4px;
-      height: 100%;
-      background: var(--coral);
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
- 
-    .service-card:hover { transform: translateY(-4px); }
-    .service-card:hover::before { opacity: 1; }
- 
-    .service-num {
-      font-size: 2.4rem;
-      font-weight: 300;
-      color: var(--mint);
-      line-height: 1;
-      margin-bottom: 1rem;
-    }
- 
-    .service-name {
-      font-size: 1.05rem;
-      font-weight: 500;
-      color: var(--text);
-      margin-bottom: 0.6rem;
-    }
- 
-    .service-desc {
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.65;
-    }
- 
-    /* ── ABOUT ── */
-    #about {
-      background: var(--bg);
-    }
- 
-    .about-layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5rem;
-      align-items: start;
-      margin-top: 3.5rem;
-    }
- 
-    .about-text {
-      font-size: 0.95rem;
-      color: var(--muted);
-      line-height: 1.8;
-      margin-bottom: 1.6rem;
-    }
- 
-    .founders {
-      display: flex;
-      flex-direction: column;
-      gap: 1.2rem;
-    }
- 
-    .founder-card {
-      background: var(--mint);
-      border-radius: 1.2rem;
-      padding: 1.6rem 1.8rem;
-      display: flex;
-      align-items: center;
-      gap: 1.2rem;
-    }
- 
-    .founder-avatar {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: var(--coral);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-    }
- 
-    .founder-name {
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--text);
-    }
- 
-    .founder-role {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
- 
-    /* ── CONTACT ── */
-    #contact {
-      background: var(--mint);
-    }
- 
-    .contact-layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5rem;
-      align-items: start;
-      margin-top: 3.5rem;
-    }
- 
-    .contact-items {
-      display: flex;
-      flex-direction: column;
-      gap: 1.6rem;
-      margin-top: 1rem;
-    }
- 
-    .contact-item {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
- 
-    .contact-label {
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--coral);
-    }
- 
-    .contact-value {
-      font-size: 0.95rem;
-      color: var(--text);
-    }
- 
-    .contact-value a {
-      color: var(--text);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(44,44,42,0.2);
-      transition: color 0.2s, border-color 0.2s;
-    }
- 
-    .contact-value a:hover {
-      color: var(--coral);
-      border-color: var(--coral);
-    }
- 
-    .contact-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
- 
-    .contact-form input,
-    .contact-form textarea {
-      width: 100%;
-      background: rgba(255,255,255,0.6);
-      border: 1px solid rgba(202, 229, 205, 0.8);
-      border-radius: 0.8rem;
-      padding: 0.85rem 1.1rem;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 300;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s, background 0.2s;
-      resize: none;
-    }
- 
-    .contact-form input::placeholder,
-    .contact-form textarea::placeholder { color: var(--muted); }
- 
-    .contact-form input:focus,
-    .contact-form textarea:focus {
-      border-color: var(--coral);
-      background: rgba(255,255,255,0.9);
-    }
- 
-    .btn-send {
-      align-self: flex-start;
-      background: var(--coral);
-      color: #fff;
-      border: none;
-      border-radius: 0.8rem;
-      padding: 0.85rem 2rem;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 400;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.15s;
-    }
- 
-    .btn-send:hover { opacity: 0.88; transform: translateY(-2px); }
-    .btn-send:active { transform: translateY(0); }
- 
-    /* ── FOOTER ── */
-    footer {
-      background: var(--text);
-      color: rgba(255,255,255,0.4);
-      text-align: center;
-      padding: 2rem 5vw;
-      font-size: 0.8rem;
-      letter-spacing: 0.04em;
-    }
- 
-    footer span { color: var(--coral); }
- 
-    /* ── SCROLL REVEAL ── */
-    .reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
-    }
- 
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
- 
-    .reveal-delay-1 { transition-delay: 0.1s; }
-    .reveal-delay-2 { transition-delay: 0.2s; }
-    .reveal-delay-3 { transition-delay: 0.32s; }
-    .reveal-delay-4 { transition-delay: 0.44s; }
- 
-    /* ── RESPONSIVE ── */
-    @media (max-width: 768px) {
-      nav { padding: 0.9rem 4vw; }
- 
-      .nav-links { gap: 1.4rem; }
-      .nav-links a { font-size: 0.8rem; }
- 
-      .about-layout,
-      .contact-layout {
-        grid-template-columns: 1fr;
-        gap: 2.5rem;
-      }
- 
-      section { padding: 4.5rem 5vw; }
- 
-      .hero-logo-wrap { padding: 1.1rem 1.6rem; }
-    }
- 
-    @media (max-width: 480px) {
-      .nav-links { gap: 1rem; }
- 
-      .services-grid {
-        grid-template-columns: 1fr;
-      }
- 
-      .hero-logo-wrap { border-radius: 0.9rem; }
-    }
- 
-    /* ── LANDSCAPE PHONE ── */
-    @media (max-height: 500px) and (orientation: landscape) {
-      #hero {
-        min-height: 100svh;
-        padding: 5rem 8vw 3rem;
-        flex-direction: row;
-        text-align: left;
-        gap: 4vw;
-      }
- 
-      .hero-inner { flex-direction: row; align-items: center; gap: 4vw; }
- 
-      .hero-blob-wrap {
-        width: min(240px, 38vw);
-        margin-bottom: 0;
-        flex-shrink: 0;
-      }
- 
-      .hero-tagline { margin-bottom: 1rem; }
- 
-      .hero-scroll { display: none; }
-    }
- 
-    /* ── REDUCED MOTION ── */
-    @media (prefers-reduced-motion: reduce) {
-      .hero-blob-wrap { animation: none; }
-      .hero-blob-shadow { animation: none; }
-      .scroll-line { animation: none; }
-      .reveal {
-        opacity: 1;
-        transform: none;
-        transition: none;
-      }
+
+    /* REDUCED MOTION */
+    @media(prefers-reduced-motion:reduce){
+      .scroll-line{animation:none}
+      .reveal{opacity:1;transform:none;transition:none}
+      .piece{transition:none}
     }
   </style>
 </head>
 <body>
- 
-  <!-- NAV -->
-  <nav>
-    <a href="#hero" class="nav-logo">flowFrontier</a>
-    <ul class="nav-links">
-      <li><a href="#services">services</a></li>
-      <li><a href="#about">about</a></li>
-      <li><a href="#contact">contact</a></li>
-    </ul>
-  </nav>
- 
-  <!-- HERO -->
-  <section id="hero">
-    <div class="hero-inner">
-      <div class="hero-blob-wrap">
-        <canvas id="amoeba" width="600" height="600" aria-hidden="true"></canvas>
-        <div class="hero-blob-shadow" aria-hidden="true"></div>
-      </div>
-      <p class="hero-tagline">build.brand.bloom.</p>
-      <div class="hero-scroll" aria-hidden="true">
-        <div class="scroll-line"></div>
-        <span>scroll</span>
-      </div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">flowFrontier</a>
+  <ul class="nav-links">
+    <li><a href="#services">services</a></li>
+    <li><a href="#about">about</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-blob-wrap">
+      <canvas id="amoeba" width="600" height="600" aria-hidden="true"></canvas>
+      <div class="hero-blob-shadow" aria-hidden="true"></div>
     </div>
-  </section>
- 
-  <!-- SERVICES -->
-  <section id="services">
-    <p class="section-label reveal">what we do</p>
-    <h2 class="section-title reveal reveal-delay-1">
-      We help businesses <em>grow</em> in the digital world.
-    </h2>
-    <div class="services-grid">
-      <div class="service-card reveal reveal-delay-1">
-        <div class="service-num">01</div>
-        <p class="service-name">Website Development</p>
-        <p class="service-desc">Clean, fast, and purposeful websites — from landing pages to full-scale web apps, built to convert and delight.</p>
-      </div>
-      <div class="service-card reveal reveal-delay-2">
-        <div class="service-num">02</div>
-        <p class="service-name">Social Media Management</p>
-        <p class="service-desc">Consistent, on-brand content across platforms. We handle the calendar, the copy, and the community — you focus on your business.</p>
-      </div>
-      <div class="service-card reveal reveal-delay-3">
-        <div class="service-num">03</div>
-        <p class="service-name">Brand Boosting</p>
-        <p class="service-desc">From identity design to campaign strategy, we amplify your brand voice so it reaches the right people at the right moment.</p>
-      </div>
+    <p class="hero-tagline">build.brand.bloom.</p>
+    <div class="hero-scroll" aria-hidden="true">
+      <div class="scroll-line"></div>
+      <span>scroll</span>
     </div>
-  </section>
- 
-  <!-- ABOUT -->
-  <section id="about">
-    <p class="section-label reveal">who we are</p>
-    <h2 class="section-title reveal reveal-delay-1">Two builders who believe great brands deserve great design.</h2>
-    <div class="about-layout">
-      <div>
-        <p class="about-text reveal reveal-delay-2">
-          flowFrontier started with a simple belief — that small and growing businesses deserve the same digital quality as the big players. We combine thoughtful design with sharp strategy to build brands that genuinely stand out.
-        </p>
-        <p class="about-text reveal reveal-delay-3">
-          Based in Kerala, we work with clients across India and beyond — bringing a calm, clear-eyed approach to every project we take on.
-        </p>
-      </div>
-      <div class="founders">
-        <div class="founder-card reveal reveal-delay-2">
-          <div class="founder-avatar">HR</div>
-          <div>
-            <p class="founder-name">Hridya R</p>
-            <p class="founder-role">CEO & Co-Founder</p>
-          </div>
-        </div>
-        <div class="founder-card reveal reveal-delay-3">
-          <div class="founder-avatar">HK</div>
-          <div>
-            <p class="founder-name">Henna KC</p>
-            <p class="founder-role">CEO & Co-Founder</p>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <p class="section-label reveal">what we do</p>
+  <h2 class="section-title reveal reveal-delay-1">Everything your business needs to <em>thrive</em> online.</h2>
+  <div class="services-grid">
+
+    <div class="service-card reveal reveal-delay-1" onclick="toggleCard(this)">
+      <div class="service-arrow">+</div>
+      <div class="service-num">01</div>
+      <p class="service-name">Website Development</p>
+      <p class="service-desc">Clean, fast, purposeful websites — built to convert and delight.</p>
+      <div class="service-expand">
+        <div class="service-expand-inner">
+          <p>From landing pages to full web apps, we design and build sites that feel alive. Responsive across all devices, optimised for speed, and crafted to reflect your brand identity precisely.</p>
+          <ul>
+            <li>Custom UI/UX design</li>
+            <li>Mobile-first responsive build</li>
+            <li>CMS integration & deployment</li>
+          </ul>
+          <div style="margin-top:.8rem">
+            <span class="service-tag">React</span>
+            <span class="service-tag">Next.js</span>
+            <span class="service-tag">Figma</span>
+            <span class="service-tag">Webflow</span>
           </div>
         </div>
       </div>
     </div>
-  </section>
- 
-  <!-- CONTACT -->
-  <section id="contact">
-    <p class="section-label reveal">get in touch</p>
-    <h2 class="section-title reveal reveal-delay-1">Let's build something <em>worth</em> blooming.</h2>
-    <div class="contact-layout">
-      <div class="contact-items">
-        <div class="contact-item reveal reveal-delay-1">
-          <span class="contact-label">Email — Hridya</span>
-          <span class="contact-value"><a href="mailto:hridya@flowfrontier.in">hridya@flowfrontier.in</a></span>
+
+    <div class="service-card reveal reveal-delay-2" onclick="toggleCard(this)">
+      <div class="service-arrow">+</div>
+      <div class="service-num">02</div>
+      <p class="service-name">App Building</p>
+      <p class="service-desc">Native and cross-platform apps that put your brand in every pocket.</p>
+      <div class="service-expand">
+        <div class="service-expand-inner">
+          <p>We build performant mobile applications for iOS and Android — from MVP to production. Clean architecture, smooth UX, and seamless backend integration so your app feels effortless.</p>
+          <ul>
+            <li>iOS & Android development</li>
+            <li>Cross-platform with React Native</li>
+            <li>API & backend integration</li>
+          </ul>
+          <div style="margin-top:.8rem">
+            <span class="service-tag">React Native</span>
+            <span class="service-tag">Flutter</span>
+            <span class="service-tag">Firebase</span>
+          </div>
         </div>
-        <div class="contact-item reveal reveal-delay-2">
-          <span class="contact-label">Email — Henna</span>
-          <span class="contact-value"><a href="mailto:henna@flowfrontier.in">henna@flowfrontier.in</a></span>
-        </div>
-        <div class="contact-item reveal reveal-delay-3">
-          <span class="contact-label">General Enquiries</span>
-          <span class="contact-value"><a href="mailto:hello@flowfrontier.in">hello@flowfrontier.in</a></span>
-        </div>
-        <div class="contact-item reveal reveal-delay-4">
-          <span class="contact-label">Based in</span>
-          <span class="contact-value">Kerala, India</span>
-        </div>
-      </div>
-      <div class="contact-form reveal reveal-delay-2">
-        <input type="text" placeholder="your name" />
-        <input type="email" placeholder="your email" />
-        <textarea rows="5" placeholder="tell us about your project..."></textarea>
-        <button class="btn-send">send message →</button>
       </div>
     </div>
-  </section>
- 
-  <!-- FOOTER -->
-  <footer>
-    <p>© 2025 <span>flowFrontier</span> · build.brand.bloom.</p>
-  </footer>
- 
-  <script>
-    // Scroll reveal
-    const reveals = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          observer.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.12 });
- 
-    reveals.forEach(el => observer.observe(el));
- 
-    // Nav transparency on scroll
-    const nav = document.querySelector('nav');
-    window.addEventListener('scroll', () => {
-      nav.style.background = window.scrollY > 60
-        ? 'rgba(240, 243, 248, 0.96)'
-        : 'rgba(240, 243, 248, 0.85)';
-    }, { passive: true });
-  </script>
- 
-  <script>
-    /* ── AMOEBA CANVAS ── */
-    (function () {
-      const canvas = document.getElementById('amoeba');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const W = 600, H = 600, cx = W / 2, cy = H / 2;
- 
-      /* Tiny seedable pseudo-random + value noise */
-      function hash(n) {
-        n = Math.sin(n) * 43758.5453123;
-        return n - Math.floor(n);
-      }
-      function noise(x) {
-        const i = Math.floor(x);
-        const f = x - i;
-        const u = f * f * (3 - 2 * f);
-        return hash(i) * (1 - u) + hash(i + 1) * u;
-      }
-      function fbm(x, octaves) {
-        let v = 0, a = 0.5, f = 1;
-        for (let o = 0; o < octaves; o++) {
-          v += a * noise(x * f + o * 9.41);
-          a *= 0.5; f *= 2;
-        }
-        return v;
-      }
- 
-      /* NUM_PTS control points evenly around a circle */
-      const NUM_PTS = 10;
-      /* Base radius and how much each point can deviate */
-      const BASE_R  = 195;
-      const WOBBLE  = 62;
-      /* Each point gets a unique noise offset so they move independently */
-      const offsets = Array.from({ length: NUM_PTS }, (_, i) => i * 7.391 + 1.234);
- 
-      /* Slow time accumulator — lower = slower morph */
-      let t = 0;
-      const SPEED = 0.00028;
- 
-      /* Float drift variables */
-      let floatT = 0;
-      const FLOAT_SPEED = 0.0008;
- 
-      function getPoints(time) {
-        return offsets.map((off, i) => {
-          const angle = (i / NUM_PTS) * Math.PI * 2;
-          const r = BASE_R + WOBBLE * (fbm(time + off, 4) * 2 - 1);
-          return {
-            x: cx + Math.cos(angle) * r,
-            y: cy + Math.sin(angle) * r,
-          };
-        });
-      }
- 
-      /* Catmull-Rom → smooth closed curve through points */
-      function drawBlob(pts) {
-        const n = pts.length;
+
+    <div class="service-card reveal reveal-delay-3" onclick="toggleCard(this)">
+      <div class="service-arrow">+</div>
+      <div class="service-num">03</div>
+      <p class="service-name">SEO Optimisation</p>
+      <p class="service-desc">Rank higher, get found faster — organic growth that compounds.</p>
+      <div class="service-expand">
+        <div class="service-expand-inner">
+          <p>We implement on-page and technical SEO strategies that push your site up search rankings and keep it there. Content architecture, keyword mapping, Core Web Vitals — all covered.</p>
+          <ul>
+            <li>Technical & on-page SEO audit</li>
+            <li>Core Web Vitals optimisation</li>
+            <li>Structured data & schema markup</li>
+          </ul>
+          <div style="margin-top:.8rem">
+            <span class="service-tag">Google Analytics</span>
+            <span class="service-tag">Search Console</span>
+            <span class="service-tag">Ahrefs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="service-card reveal reveal-delay-4" onclick="toggleCard(this)">
+      <div class="service-arrow">+</div>
+      <div class="service-num">04</div>
+      <p class="service-name">SSL Licensing</p>
+      <p class="service-desc">Secure your site and build user trust from the very first visit.</p>
+      <div class="service-expand">
+        <div class="service-expand-inner">
+          <p>We handle the full SSL certificate setup and renewal cycle — domain validation, wildcard certs, and HTTPS configuration — so your visitors always see the padlock and your data stays protected.</p>
+          <ul>
+            <li>DV, OV & EV certificate setup</li>
+            <li>Auto-renewal configuration</li>
+            <li>HTTPS redirect & HSTS policy</li>
+          </ul>
+          <div style="margin-top:.8rem">
+            <span class="service-tag">Let's Encrypt</span>
+            <span class="service-tag">Cloudflare</span>
+            <span class="service-tag">NGINX</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPLODE SECTION -->
+<section id="explode-section">
+  <p class="section-label reveal">how we build</p>
+  <h2 class="section-title reveal reveal-delay-1">Every website is a <em>system</em> of moving parts.</h2>
+  <p class="explode-hint reveal reveal-delay-2">hover over the mockup to see it come apart</p>
+  <div class="explode-stage" id="explodeStage">
+    <div class="explode-scene" id="explodeScene">
+
+      <div class="piece piece-base" data-tx="0" data-ty="0" data-r="0">
+        <div class="mock-screen">
+          <div class="mock-bar">
+            <span class="mock-dot" style="background:#f87171"></span>
+            <span class="mock-dot" style="background:#fbbf24"></span>
+            <span class="mock-dot" style="background:#34d399"></span>
+            <div class="mock-url">flowfrontier.in</div>
+          </div>
+          <div class="mock-body">
+            <div class="mock-nav-strip"></div>
+            <div class="mock-hero-area"><div class="mock-hero-text"><div class="mock-h1"></div><div class="mock-h2"></div></div></div>
+            <div class="mock-cards-row"><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div></div>
+            <div class="mock-footer-strip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="piece piece-nav" data-tx="-190" data-ty="-200" data-r="-8">
+        <div class="frag-label">Navigation</div>
+        <div class="frag-nav"><div class="frag-logo-dot"></div><div class="frag-links"><span></span><span></span><span></span></div></div>
+      </div>
+
+      <div class="piece piece-hero" data-tx="200" data-ty="-165" data-r="6">
+        <div class="frag-label">Hero Block</div>
+        <div class="frag-hero"><div class="frag-h1"></div><div class="frag-h2"></div><div class="frag-btn"></div></div>
+      </div>
+
+      <div class="piece piece-card1" data-tx="-220" data-ty="55" data-r="-11">
+        <div class="frag-label">Service Widget</div>
+        <div class="frag-card"><div class="frag-card-icon"></div><div class="frag-card-lines"><span></span><span></span></div></div>
+      </div>
+
+      <div class="piece piece-card2" data-tx="10" data-ty="195" data-r="3">
+        <div class="frag-label">Content Card</div>
+        <div class="frag-card"><div class="frag-card-icon" style="background:var(--coral);opacity:.5"></div><div class="frag-card-lines"><span></span><span></span></div></div>
+      </div>
+
+      <div class="piece piece-card3" data-tx="230" data-ty="75" data-r="9">
+        <div class="frag-label">CTA Widget</div>
+        <div class="frag-card"><div class="frag-card-icon" style="background:var(--text);opacity:.14"></div><div class="frag-card-lines"><span></span><span></span></div></div>
+      </div>
+
+      <div class="piece piece-footer" data-tx="-55" data-ty="225" data-r="-4">
+        <div class="frag-label">Footer</div>
+        <div class="frag-footer"><span></span><span></span><span></span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- BRAND PHONE SECTION -->
+<section id="brand-section">
+  <p class="section-label reveal">our impact</p>
+  <h2 class="section-title reveal reveal-delay-1">We don't just build — we make your brand <em>radiate</em>.</h2>
+  <p class="brand-hint reveal reveal-delay-2">click the phone to feel the reach of your brand</p>
+  <div class="brand-canvas-wrap reveal reveal-delay-3">
+    <canvas id="brandCanvas"></canvas>
+    <div class="brand-tap-label" id="brandTapLabel">tap to activate</div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label reveal">who we are</p>
+  <h2 class="section-title reveal reveal-delay-1">Two builders who believe great brands deserve great design.</h2>
+  <div class="about-layout">
+    <div>
+      <p class="about-text reveal reveal-delay-2">flowFrontier started with a simple belief — that small and growing businesses deserve the same digital quality as the big players. We combine thoughtful design with sharp strategy to build brands that genuinely stand out.</p>
+      <p class="about-text reveal reveal-delay-3">Based in Kerala, we work with clients across India and beyond — bringing a calm, clear-eyed approach to every project we take on.</p>
+    </div>
+    <div class="founders">
+      <div class="founder-card reveal reveal-delay-2">
+        <div class="founder-avatar">HR</div>
+        <div><p class="founder-name">Hridya R</p><p class="founder-role">CEO & Co-Founder</p></div>
+      </div>
+      <div class="founder-card reveal reveal-delay-3">
+        <div class="founder-avatar">HK</div>
+        <div><p class="founder-name">Henna KC</p><p class="founder-role">CEO & Co-Founder</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="section-label reveal">get in touch</p>
+  <h2 class="section-title reveal reveal-delay-1">Let's build something <em>worth</em> blooming.</h2>
+  <div class="contact-layout">
+    <div class="contact-items">
+      <div class="contact-item reveal reveal-delay-1">
+        <span class="contact-label">Email — Hridya</span>
+        <span class="contact-value"><a href="mailto:hridya@flowfrontier.in">hridya@flowfrontier.in</a></span>
+      </div>
+      <div class="contact-item reveal reveal-delay-2">
+        <span class="contact-label">Email — Henna</span>
+        <span class="contact-value"><a href="mailto:henna@flowfrontier.in">henna@flowfrontier.in</a></span>
+      </div>
+      <div class="contact-item reveal reveal-delay-3">
+        <span class="contact-label">General Enquiries</span>
+        <span class="contact-value"><a href="mailto:hello@flowfrontier.in">hello@flowfrontier.in</a></span>
+      </div>
+      <div class="contact-item reveal reveal-delay-4">
+        <span class="contact-label">Based in</span>
+        <span class="contact-value">Kerala, India</span>
+      </div>
+    </div>
+    <div class="contact-form reveal reveal-delay-2">
+      <input type="text"  id="cf-name"    placeholder="your name" />
+      <input type="email" id="cf-email"   placeholder="your email" />
+      <input type="text"  id="cf-subject" placeholder="subject" />
+      <textarea rows="4"  id="cf-msg"     placeholder="tell us about your project..."></textarea>
+      <button class="btn-send" id="btnSend">send message →</button>
+      <p class="form-status" id="formStatus"></p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <span>flowFrontier</span> · build.brand.bloom.</p>
+</footer>
+
+<script>
+/* ── SCROLL REVEAL ── */
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+reveals.forEach(el => revealObs.observe(el));
+
+/* ── NAV ── */
+const nav = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  nav.style.background = scrollY > 60 ? 'rgba(240,243,248,.97)' : 'rgba(240,243,248,.85)';
+}, { passive: true });
+
+/* ── SERVICE CARD EXPAND ── */
+function toggleCard(card) {
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.service-card.open').forEach(c => {
+    c.classList.remove('open');
+    c.querySelector('.service-expand').classList.remove('open');
+  });
+  if (!isOpen) {
+    card.classList.add('open');
+    card.querySelector('.service-expand').classList.add('open');
+  }
+}
+
+/* ── AMOEBA CANVAS ── */
+(function(){
+  const canvas = document.getElementById('amoeba');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 600, H = 600, cx = W/2, cy = H/2;
+  function hash(n){ n = Math.sin(n)*43758.5453123; return n - Math.floor(n); }
+  function noise(x){ const i=Math.floor(x),f=x-i,u=f*f*(3-2*f); return hash(i)*(1-u)+hash(i+1)*u; }
+  function fbm(x,o){ let v=0,a=.5,f=1; for(let i=0;i<o;i++){v+=a*noise(x*f+i*9.41);a*=.5;f*=2;} return v; }
+  const NUM=10, BASE=195, WOBBLE=62;
+  const offsets = Array.from({length:NUM},(_,i)=>i*7.391+1.234);
+  let t=0, ft=0;
+  function pts(time){ return offsets.map((off,i)=>{ const a=(i/NUM)*Math.PI*2,r=BASE+WOBBLE*(fbm(time+off,4)*2-1); return {x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r}; }); }
+  function drawBlob(p){ const n=p.length; ctx.beginPath(); for(let i=0;i<n;i++){ const p0=p[(i-1+n)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n]; if(i===0)ctx.moveTo(p1.x,p1.y); ctx.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y); } ctx.closePath(); }
+  function draw(){ t+=.00028; ft+=.0008;
+    const fy=Math.sin(ft)*14;
+    ctx.clearRect(0,0,W,H); ctx.save(); ctx.translate(0,fy);
+    const p=pts(t); drawBlob(p); ctx.fillStyle='#CAE5CD'; ctx.fill();
+    ctx.save(); drawBlob(p); ctx.clip();
+    ctx.font="500 52px 'DM Sans',sans-serif"; ctx.fillStyle='#EC7F63';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('flowFrontier',cx,cy); ctx.restore(); ctx.restore();
+    requestAnimationFrame(draw); }
+  requestAnimationFrame(draw);
+})();
+
+/* ── EXPLODE ── */
+(function(){
+  const stage=document.getElementById('explodeStage');
+  const scene=document.getElementById('explodeScene');
+  if(!stage) return;
+  const pieces=[...scene.querySelectorAll('.piece')];
+  const base=scene.querySelector('.piece-base');
+  const cursor=document.createElement('div'); cursor.className='explode-cursor'; document.body.appendChild(cursor);
+  document.addEventListener('mousemove',e=>{ cursor.style.left=e.clientX+'px'; cursor.style.top=e.clientY+'px'; });
+  const targets=pieces.map(p=>({tx:+p.dataset.tx||0,ty:+p.dataset.ty||0,r:+p.dataset.r||0}));
+  const seeds=pieces.map((_,i)=>({ph:i*1.3,amp:4+i%3*2,sp:.0008+i*.00012}));
+  let exploded=false,raf=null,ft=0,running=false;
+  function floatTick(){ ft+=.016; pieces.forEach((p,i)=>{ if(!p.classList.contains('exploded')) return; const s=seeds[i],dy=Math.sin(ft*s.sp*1000+s.ph)*s.amp,dx=Math.cos(ft*s.sp*700+s.ph)*(s.amp*.4); p.style.transform=`translate(${targets[i].tx+dx}px,${targets[i].ty+dy}px) rotate(${targets[i].r+Math.sin(ft*s.sp*500+s.ph)*1.5}deg)`; }); raf=requestAnimationFrame(floatTick); }
+  function explode(){ if(exploded) return; exploded=true; cursor.classList.add('exploded'); base.style.opacity='0'; base.style.transform='scale(.92)'; pieces.forEach((p,i)=>{ if(p===base) return; p.classList.add('exploded'); p.style.transform=`translate(${targets[i].tx}px,${targets[i].ty}px) rotate(${targets[i].r}deg)`; }); if(!running){running=true;floatTick();} }
+  function reassemble(){ if(!exploded) return; exploded=false; cursor.classList.remove('exploded'); if(raf){cancelAnimationFrame(raf);raf=null;running=false;} base.style.opacity='1'; base.style.transform='scale(1)'; pieces.forEach(p=>{ if(p===base) return; p.classList.remove('exploded'); p.style.transform='translate(0,0) rotate(0deg)'; }); }
+  stage.addEventListener('mouseenter',()=>{ cursor.classList.add('active'); explode(); });
+  stage.addEventListener('mouseleave',()=>{ cursor.classList.remove('active'); reassemble(); });
+  stage.addEventListener('touchstart',e=>{ e.preventDefault(); exploded?reassemble():explode(); },{passive:false});
+})();
+
+/* ── BRAND PHONE CANVAS ── */
+(function(){
+  const wrap = document.getElementById('brandCanvas');
+  const tapLabel = document.getElementById('brandTapLabel');
+  if (!wrap) return;
+
+  const canvas = wrap;
+  const ctx = canvas.getContext('2d');
+
+  /* ── sizing ── */
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    canvas.width  = r.width  * devicePixelRatio;
+    canvas.height = r.height * devicePixelRatio;
+    canvas.style.width  = r.width  + 'px';
+    canvas.style.height = r.height + 'px';
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); });
+
+  /* ── state ── */
+  let activated = false;   // clicked once
+  let zoomT     = 0;       // 0→1 zoom progress
+  let arrowT    = 0;       // arrow animation time
+  let raf       = null;
+
+  /* Number of arrows radiating out */
+  const NUM_ARROWS = 48;
+
+  /* arrow birth times staggered */
+  const arrowOffsets = Array.from({length: NUM_ARROWS}, (_, i) => i * (1.0 / NUM_ARROWS));
+
+  /* ── drawing helpers ── */
+  function ease(t) { return t < .5 ? 2*t*t : -1+(4-2*t)*t; }  // ease in-out
+  function easeOut(t) { return 1 - Math.pow(1-t, 3); }
+
+  /* Draw phone body + screen with given scale & alpha */
+  function drawPhone(cx, cy, scale, screenProgress) {
+    const W = 110 * scale;
+    const H = 220 * scale;
+    const r = 20 * scale;
+    const x = cx - W/2;
+    const y = cy - H/2;
+
+    /* shadow */
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.18)';
+    ctx.shadowBlur  = 30 * scale;
+    ctx.shadowOffsetY = 10 * scale;
+
+    /* phone body */
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+W-r, y);
+    ctx.quadraticCurveTo(x+W, y, x+W, y+r);
+    ctx.lineTo(x+W, y+H-r);
+    ctx.quadraticCurveTo(x+W, y+H, x+W-r, y+H);
+    ctx.lineTo(x+r, y+H);
+    ctx.quadraticCurveTo(x, y+H, x, y+H-r);
+    ctx.lineTo(x, y+r);
+    ctx.quadraticCurveTo(x, y, x+r, y);
+    ctx.closePath();
+    ctx.fillStyle = '#2c2c2a';
+    ctx.fill();
+    ctx.restore();
+
+    /* border gloss */
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+W-r, y);
+    ctx.quadraticCurveTo(x+W, y, x+W, y+r);
+    ctx.lineTo(x+W, y+H-r);
+    ctx.quadraticCurveTo(x+W, y+H, x+W-r, y+H);
+    ctx.lineTo(x+r, y+H);
+    ctx.quadraticCurveTo(x, y+H, x, y+H-r);
+    ctx.lineTo(x, y+r);
+    ctx.quadraticCurveTo(x, y, x+r, y);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 2 * scale;
+    ctx.stroke();
+    ctx.restore();
+
+    /* screen bezel */
+    const bx = x + 5*scale, by = y + 5*scale;
+    const bw = W - 10*scale, bh = H - 10*scale;
+    const br = 14*scale;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(bx+br, by); ctx.lineTo(bx+bw-br, by);
+    ctx.quadraticCurveTo(bx+bw, by, bx+bw, by+br);
+    ctx.lineTo(bx+bw, by+bh-br);
+    ctx.quadraticCurveTo(bx+bw, by+bh, bx+bw-br, by+bh);
+    ctx.lineTo(bx+br, by+bh);
+    ctx.quadraticCurveTo(bx, by+bh, bx, by+bh-br);
+    ctx.lineTo(bx, by+br);
+    ctx.quadraticCurveTo(bx, by, bx+br, by);
+    ctx.closePath();
+    ctx.fillStyle = '#F0F3F8';
+    ctx.fill();
+
+    /* clip screen content */
+    ctx.clip();
+
+    if (screenProgress > 0) {
+      drawWebsiteUI(bx, by, bw, bh, screenProgress, scale);
+    }
+    ctx.restore();
+
+    /* notch */
+    ctx.save();
+    ctx.fillStyle = '#2c2c2a';
+    ctx.beginPath();
+    ctx.roundRect(cx - 18*scale, y + 2*scale, 36*scale, 6*scale, 4*scale);
+    ctx.fill();
+    ctx.restore();
+
+    /* home bar */
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.beginPath();
+    ctx.roundRect(cx - 20*scale, y+H - 10*scale, 40*scale, 3*scale, 2*scale);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* Website UI drawn inside phone screen */
+  function drawWebsiteUI(x, y, w, h, progress, scale) {
+    const p = easeOut(Math.min(progress, 1));
+
+    /* bg */
+    ctx.fillStyle = '#F0F3F8';
+    ctx.fillRect(x, y, w, h);
+
+    /* nav bar */
+    ctx.save();
+    ctx.globalAlpha = p;
+    ctx.fillStyle = '#CAE5CD';
+    ctx.beginPath();
+    ctx.roundRect(x + 4*scale, y + 8*scale, w - 8*scale, 14*scale, 4*scale);
+    ctx.fill();
+
+    /* logo text in nav */
+    ctx.fillStyle = '#EC7F63';
+    ctx.font = `500 ${7*scale}px 'DM Sans', sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('flowFrontier', x + 8*scale, y + 15*scale);
+    ctx.restore();
+
+    /* hero area */
+    ctx.save();
+    ctx.globalAlpha = p * Math.min(1, (progress - 0.1) * 5);
+    if (ctx.globalAlpha > 0) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(x + 4*scale, y + 26*scale, w - 8*scale, 42*scale, 5*scale);
+      ctx.fill();
+
+      /* headline lines */
+      ctx.fillStyle = '#EC7F63';
+      ctx.beginPath();
+      ctx.roundRect(x + 8*scale, y + 32*scale, (w-16)*scale*0.7, 5*scale, 2*scale);
+      ctx.fill();
+
+      ctx.fillStyle = '#6b7280';
+      ctx.beginPath();
+      ctx.roundRect(x + 8*scale, y + 41*scale, (w-16)*scale*0.5, 3.5*scale, 1.5*scale);
+      ctx.fill();
+
+      /* CTA button */
+      ctx.fillStyle = '#EC7F63';
+      ctx.beginPath();
+      ctx.roundRect(x + 8*scale, y + 50*scale, 28*scale, 10*scale, 3*scale);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = `400 ${4.5*scale}px 'DM Sans', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('get started', x + 22*scale, y + 55*scale);
+    }
+    ctx.restore();
+
+    /* service cards row */
+    ctx.save();
+    ctx.globalAlpha = p * Math.min(1, (progress - 0.25) * 4);
+    if (ctx.globalAlpha > 0) {
+      const cardW = (w - 16*scale) / 3;
+      ['#CAE5CD','#F0F3F8','#CAE5CD'].forEach((col, i) => {
+        ctx.fillStyle = col;
         ctx.beginPath();
-        for (let i = 0; i < n; i++) {
-          const p0 = pts[(i - 1 + n) % n];
-          const p1 = pts[i];
-          const p2 = pts[(i + 1) % n];
-          const p3 = pts[(i + 2) % n];
-          if (i === 0) ctx.moveTo(p1.x, p1.y);
-          /* Convert Catmull-Rom to cubic bezier */
-          const cp1x = p1.x + (p2.x - p0.x) / 6;
-          const cp1y = p1.y + (p2.y - p0.y) / 6;
-          const cp2x = p2.x - (p3.x - p1.x) / 6;
-          const cp2y = p2.y - (p3.y - p1.y) / 6;
-          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
-        }
-        ctx.closePath();
-      }
- 
-      function draw(ts) {
-        t += SPEED;
-        floatT += FLOAT_SPEED;
- 
-        /* Gentle vertical float */
-        const floatY = Math.sin(floatT) * 14;
- 
-        ctx.clearRect(0, 0, W, H);
-        ctx.save();
-        ctx.translate(0, floatY);
- 
-        const pts = getPoints(t);
- 
-        /* Fill blob */
-        drawBlob(pts);
-        ctx.fillStyle = '#CAE5CD';
+        ctx.roundRect(x + 4*scale + i*(cardW+2*scale), y + 72*scale, cardW, 22*scale, 4*scale);
         ctx.fill();
- 
-        /* Logo text — clip inside blob so it never overflows */
-        ctx.save();
-        drawBlob(pts);
-        ctx.clip();
- 
-        ctx.font = "500 52px 'DM Sans', sans-serif";
         ctx.fillStyle = '#EC7F63';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('flowFrontier', cx, cy);
-        ctx.restore();
- 
-        ctx.restore();
-        requestAnimationFrame(draw);
+        ctx.beginPath();
+        ctx.arc(x + 10*scale + i*(cardW+2*scale), y + 79*scale, 4*scale, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#2c2c2a';
+        ctx.globalAlpha *= 0.5;
+        ctx.beginPath();
+        ctx.roundRect(x + 16*scale + i*(cardW+2*scale), y + 78*scale, cardW*0.45, 3*scale, 1.5*scale);
+        ctx.fill();
+        ctx.globalAlpha = p * Math.min(1, (progress - 0.25) * 4);
+      });
+    }
+    ctx.restore();
+
+    /* footer */
+    ctx.save();
+    ctx.globalAlpha = p * Math.min(1, (progress - 0.4) * 4);
+    if (ctx.globalAlpha > 0) {
+      ctx.fillStyle = '#2c2c2a';
+      ctx.beginPath();
+      ctx.roundRect(x + 4*scale, y + h - 18*scale, w - 8*scale, 12*scale, 3*scale);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* Draw a single long arrow */
+  function drawArrow(fromX, fromY, angle, length, alpha, arrowScale) {
+    const toX = fromX + Math.cos(angle) * length;
+    const toY = fromY + Math.sin(angle) * length;
+    const headLen = 14 * arrowScale;
+    const headAngle = 0.4;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#EC7F63';
+    ctx.lineWidth = 2.2 * arrowScale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    /* shaft */
+    ctx.beginPath();
+    ctx.moveTo(fromX, fromY);
+    ctx.lineTo(toX, toY);
+    ctx.stroke();
+
+    /* arrowhead */
+    ctx.beginPath();
+    ctx.moveTo(toX, toY);
+    ctx.lineTo(toX - Math.cos(angle - headAngle)*headLen, toY - Math.sin(angle - headAngle)*headLen);
+    ctx.moveTo(toX, toY);
+    ctx.lineTo(toX - Math.cos(angle + headAngle)*headLen, toY - Math.sin(angle + headAngle)*headLen);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ── main render loop ── */
+  function render() {
+    const cw = canvas.width  / devicePixelRatio;
+    const ch = canvas.height / devicePixelRatio;
+    const cx = cw / 2;
+    const cy = ch / 2;
+
+    ctx.clearRect(0, 0, cw, ch);
+
+    if (activated) {
+      zoomT  = Math.min(zoomT  + 0.018, 1);
+      arrowT += 0.022;
+    }
+
+    const zp = easeOut(zoomT);
+
+    /* phone scale: starts at 0.75, zooms to 1.35 */
+    const phoneScale = 0.75 + zp * 0.60;
+
+    /* screen content fades in after 40% zoom */
+    const screenProgress = Math.max(0, (zoomT - 0.4) / 0.6);
+
+    drawPhone(cx, cy, phoneScale, screenProgress);
+
+    /* arrows appear after 60% zoom */
+    if (zoomT > 0.6) {
+      const arrowProgress = (zoomT - 0.6) / 0.4;  // 0→1
+      const maxLen = Math.min(cw, ch) * 0.72;
+
+      for (let i = 0; i < NUM_ARROWS; i++) {
+        const baseAngle = (i / NUM_ARROWS) * Math.PI * 2;
+        /* each arrow has slight wobble in angle & length */
+        const wobble = Math.sin(arrowT * 1.2 + i * 0.53) * 0.07;
+        const angle  = baseAngle + wobble;
+
+        /* stagger: each arrow starts at its own offset */
+        const birth = arrowOffsets[i];
+        const localT = Math.max(0, arrowProgress - birth * 0.6);
+        if (localT <= 0) continue;
+
+        const lengthT = Math.min(localT * 2.5, 1);
+        const length  = easeOut(lengthT) * (maxLen * (0.65 + Math.sin(arrowT * 0.7 + i * 0.4) * 0.12));
+
+        /* alpha pulses */
+        const alpha = 0.35 + Math.sin(arrowT * 1.1 + i * 0.7) * 0.25;
+
+        /* arrows start from phone edge, not center */
+        const phoneEdge = 58 * phoneScale;
+        const fx = cx + Math.cos(angle) * phoneEdge;
+        const fy = cy + Math.sin(angle) * phoneEdge;
+
+        drawArrow(fx, fy, angle, length, alpha * Math.min(1, localT * 3), phoneScale);
       }
- 
-      requestAnimationFrame(draw);
-    })();
-  </script>
+    }
+
+    raf = requestAnimationFrame(render);
+  }
+
+  /* kick off idle render (just phone, no arrows) */
+  render();
+
+  /* click / tap to activate */
+  canvas.addEventListener('click', () => {
+    if (!activated) {
+      activated = true;
+      if (tapLabel) tapLabel.style.opacity = '0';
+    } else {
+      /* reset */
+      activated = false;
+      zoomT = 0;
+      arrowT = 0;
+      if (tapLabel) tapLabel.style.opacity = '1';
+    }
+  });
+
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    canvas.click();
+  }, { passive: false });
+})();
+
+/* ── CONTACT FORM → GMAIL ── */
+document.getElementById('btnSend').addEventListener('click', function(){
+  const name=document.getElementById('cf-name').value.trim();
+  const email=document.getElementById('cf-email').value.trim();
+  const subject=document.getElementById('cf-subject').value.trim();
+  const msg=document.getElementById('cf-msg').value.trim();
+  const status=document.getElementById('formStatus');
+  if(!name||!email||!msg){ status.textContent='please fill in your name, email and message.'; status.style.color='var(--coral)'; status.classList.add('show'); return; }
+  const to='hello@flowfrontier.in';
+  const sub=encodeURIComponent(subject||`Website enquiry from ${name}`);
+  const body=encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${msg}`);
+  window.open(`https://mail.google.com/mail/?view=cm&to=${to}&su=${sub}&body=${body}`,'_blank');
+  status.textContent='opening gmail — your message is ready to send!';
+  status.style.color='var(--text)'; status.classList.add('show');
+  setTimeout(()=>status.classList.remove('show'),5000);
+});
+</script>
 </body>
 </html>
- 
